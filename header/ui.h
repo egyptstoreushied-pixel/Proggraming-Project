@@ -1,0 +1,6 @@
+#define RESET   "\033[0m"
+#define RED     "\033[31m"
+#define BLUE    "\033[34m"
+#define WHITE   "\033[97m"
+#define YELLOW  "\033[93m"  
+#define BOLD    "\033[1m"

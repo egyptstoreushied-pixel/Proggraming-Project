@@ -1,0 +1,67 @@
+#ifndef GAME_H
+#define GAME_H
+
+
+#define MAX_NAME_LEN 20
+#define MAX_FULL_NAME_LEN 99
+#define ROWS 6
+#define COLS 7
+#define MAX_MOVES 42
+
+#define EMPTY    ' '              
+#define P1_PIECE 'X'               
+#define P2_PIECE 'O'  
+
+#define PVC 1
+#define PVP 2
+
+
+typedef struct 
+{
+    char first[MAX_NAME_LEN];
+    char middle[MAX_NAME_LEN];
+    char last[MAX_NAME_LEN];
+    int age;
+    int matches;
+    int wins;
+    int draws;
+    int losses;
+    int highest;
+
+
+} PROFILE;
+
+typedef struct
+{
+    int Day;
+    int Month;
+    int Year;
+    int Hour;
+    int Minuts;
+} DATE;
+
+typedef struct
+{
+    int Row;
+    int Col;
+    char Piece;
+} MOVE;
+
+
+typedef struct 
+{
+    int Id;
+    int Mode;
+    DATE Date;
+    char Board[ROWS][COLS];
+    PROFILE p1,p2;
+    int Score1;
+    int Score2;
+    int Turn;
+    int Moves;
+    MOVE Undo[MAX_MOVES]; int UndoTop;
+    MOVE Redo[MAX_MOVES]; int RedoTop;
+
+}GAME;
+
+#endif
