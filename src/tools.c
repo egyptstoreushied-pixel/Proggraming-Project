@@ -25,7 +25,3 @@ void readLine(char *buffer, int size)
 
 }
 
-void readInt(int min,int max)
-{
-
-}
