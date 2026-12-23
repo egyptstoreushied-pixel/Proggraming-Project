@@ -3,14 +3,20 @@
 
 
 #define MAX_NAME_LEN 20
+#define MAX_NUMBER 199
 #define MAX_FULL_NAME_LEN 99
 #define ROWS 6
 #define COLS 7
 #define MAX_MOVES 42
+#define ERROR -1
 
 #define EMPTY    ' '              
 #define P1_PIECE 'X'               
 #define P2_PIECE 'O'  
+
+#define MIN_AGE 5
+#define MAX_AGE 105
+#define SUCCESS 6767
 
 #define PVC 1
 #define PVP 2
@@ -37,7 +43,7 @@ typedef struct
     int Month;
     int Year;
     int Hour;
-    int Minuts;
+    int Minute;
 } DATE;
 
 typedef struct

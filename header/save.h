@@ -1,0 +1,7 @@
+#ifndef SAVE_H
+#define SAVE_H
+
+void SaveProfile(PROFILE profile);
+int CheckIfProfileExist(PROFILE profile);
+
+#endif
