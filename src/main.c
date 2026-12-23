@@ -2,21 +2,56 @@
 #include "ui.h"
 #include "tools.h"
 #include "profile.h"
+#include "save.h"
+#include <windows.h>
 
 PROFILE profile;
 
+void mainmenu()
+{
+    clearScreen();
+    msg("Choose Option: \n",RED, BOLD,BG_WHITE);
+    msg("[1] PVP\n",BLUE,BOLD,NONE);
+    msg("[2] PVC\n",BLUE,BOLD,NONE);
+    msg("[3] LOAD GAME\n",BLUE,BOLD,NONE);
+    msg("[4] LEADBOARD & MATCHES HISTORY & Match History Queries\n",BLUE,BOLD,NONE);
+    msg("[5] HOW TO PLAY/RULES\n",BLUE,BOLD,NONE);
+    msg("[6] EXIT GAME\n",BLUE,BOLD,NONE);
+    if(readInt(1,6) == 1)
+    {
+
+    }
+}
+
 void bootmenu()
 {
+    clearScreen();
     msg("Choose Option: \n",RED, BOLD,BG_WHITE);
     msg("[1] Create New Profile\n",BLUE,BOLD,NONE);
     msg("[2] Load Profile\n",BLUE,BOLD,NONE);
     if(readInt(1,2) == 1)
     {
         profile = createProfile();
+        mainmenu();
     }
     else
     {
+        PROFILE profileDummy;
+        readName("Enter First Name: ", profileDummy.first);
+        readName("Enter Middle Name: ", profileDummy.middle);
+        readName("Enter Last Name: ", profileDummy.last);
+    if (CheckIfProfileExist(profileDummy) == 1)
+    {
         
+       profile = LoadProfileData(profileDummy);
+       mainmenu();
+    }
+    else
+    {
+        msg("PROFILE DONT EXISTS\n", RED,BOLD,"");
+        Sleep(1000);
+        bootmenu();
+    }
     }
 
 }
@@ -24,6 +59,5 @@ void bootmenu()
 int main() {
    
     bootmenu();
-
     return 0;
 }

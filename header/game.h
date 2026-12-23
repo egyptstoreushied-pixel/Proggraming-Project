@@ -44,7 +44,7 @@ typedef struct
     int Year;
     int Hour;
     int Minute;
-} DATE;
+} DATE_1;
 
 typedef struct
 {
@@ -58,7 +58,7 @@ typedef struct
 {
     int Id;
     int Mode;
-    DATE Date;
+    DATE_1 Date;
     char Board[ROWS][COLS];
     PROFILE p1,p2;
     int Score1;

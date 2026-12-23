@@ -22,7 +22,7 @@ PROFILE createProfile()
     profile.draws = 0;
     profile.losses = 0;
     profile.highest = 0;
-    if(CheckIfProfileExist(profile) == 1)
+    if(CheckIfProfileExist(profile) == 0)
     {
         SaveProfile(profile);
     }
@@ -33,10 +33,25 @@ PROFILE createProfile()
     }
     return profile;
 }
+
+
+
 PROFILE loadProfile()
 {
+    /*
     PROFILE profile;
     readName("Enter First Name: ", profile.first);
     readName("Enter Middle Name: ", profile.middle);
     readName("Enter Last Name: ", profile.last);
+    if (CheckIfProfileExist(profile) == 1)
+    {
+        
+        return LoadProfileData(profile);
+    }
+    else
+    {
+        msg("PROFILE DONT EXISTS\n", RED,BOLD,"");
+        return profile;
+    }
+        */
 }

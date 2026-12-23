@@ -52,6 +52,18 @@ int readInt(int min, int max)
         }
     }
 }
+void clearScreen()
+{
+    printf("\033[2J\033[H");
+}
+
+void toLowerCase(char *text)
+{
+    for (int i = 0; text[i] != '\0'; i++)
+    {
+        text[i] = (char)tolower((unsigned char)text[i]);
+    }
+}
 
 int checkName(char *name)
 {
@@ -84,8 +96,9 @@ void readName(char *prompt, char *out)
         readLine(buffer, sizeof buffer);
         if (checkName(buffer) == SUCCESS)
         {
+            toLowerCase((char*)&buffer);
             strcpy(out, buffer);
-            return;                                  /* the only way out: a valid name */
+            return;                         
         }
     }
 }

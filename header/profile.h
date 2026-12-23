@@ -3,6 +3,6 @@
 #include "game.h"
 
 PROFILE  createProfile();
-
+PROFILE loadProfile();
 
 #endif
