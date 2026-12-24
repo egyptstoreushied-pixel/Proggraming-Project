@@ -29,7 +29,7 @@ void leadboard()
     }
     else if (chooice == 2)
     {
-        
+        playerSearch();
     }
     
     

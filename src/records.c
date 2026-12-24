@@ -64,3 +64,84 @@ void topPlayersLeaderBoard()
     msg("Press Enter to go back...", BLUE, BOLD, NONE);
     getchar();
 }
+
+void playerSearch()
+{
+    clearScreen();
+    PROFILE player;
+    msg("                 SEARCH PLAYER BY NAME                 \n", WHITE, BOLD, BG_BLUE);
+    readName("Enter First Name: ", player.first);
+    readName("Enter Middle Name: ", player.middle);
+    readName("Enter Last Name: ", player.last);
+    PROFILE profiles[MAX_PROFILES];
+    int count = loadAllProfiles(profiles, MAX_PROFILES);
+    int index = -1;
+    for (int i = 0; i < count; i++)
+    {
+        if (strcmp(profiles[i].first, player.first) == 0 &&
+            strcmp(profiles[i].middle, player.middle) == 0 &&
+            strcmp(profiles[i].last, player.last) == 0)
+        {
+            index = i;
+            break;
+        }
+    }
+
+    if (index == -1)
+    {
+        msg("PLAYER NOT FOUND\n", RED, BOLD, NONE);
+        return;
+    }
+    player = profiles[index];
+    char fullName[MAX_FULL_NAME_LEN];
+    sprintf(fullName, "%s %s %s", player.first, player.middle, player.last);
+    printf("\n");
+    msgf(BLUE, BOLD, NONE, "%s %s %s, Age %d\n", player.first, player.middle, player.last, player.age);
+    msgf(WHITE, NONE, NONE, "Matches: %d   W-L-D: %d-%d-%d   Highest Score: %d\n\n",
+         player.matches, player.wins, player.losses, player.draws, player.highest);
+    msgf(YELLOW, BOLD, NONE, "%-6s %-17s %-4s %-32s %-9s %s\n",
+         "ID", "Date & Time", "Mode", "Opponent", "Score", "Outcome");
+    FILE *file = fopen("Data/history.txt", "r");
+    if (file != NULL)
+    {
+        char line[512];
+        while (fgets(line, sizeof line, file) != NULL)
+        {
+            int id, s1, s2;
+            char when[20], mode[8], p1[MAX_FULL_NAME_LEN], p2[MAX_FULL_NAME_LEN], result[32];
+
+            if (sscanf(line, "%d|%19[^|]|%7[^|]|%98[^|]|%d|%98[^|]|%d|%31[^\r\n]",
+                       &id, when, mode, p1, &s1, p2, &s2, result) != 8)
+                continue;
+
+            int isP1 = strcmp(p1, fullName) == 0;
+            int isP2 = strcmp(p2, fullName) == 0;
+            if (!isP1 && !isP2)
+                continue;
+
+            int mine = isP1 ? s1 : s2;
+            int theirs = isP1 ? s2 : s1;
+            const char *outcome = (mine > theirs) ? "Win" : (mine < theirs) ? "Loss"
+                                                                            : "Draw";
+
+            char score[16];
+            sprintf(score, "%d-%d", mine, theirs);
+
+            msgf(WHITE, NONE, NONE, "%-6d %-17s %-4s %-32s %-9s %s\n",
+                 id, when, mode, isP1 ? p2 : p1, score, outcome);
+        }
+        fclose(file);
+        msg("Press Enter to go back...", BLUE, BOLD, NONE);
+        getchar();
+        return;
+    }
+    msg("No completed matches yet.\n", WHITE, NONE, NONE);
+    msg("Press Enter to go back...", BLUE, BOLD, NONE);
+    getchar();
+    return;
+}
+
+void highestScore()
+{
+    
+}

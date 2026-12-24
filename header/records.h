@@ -12,5 +12,6 @@
 #include <time.h>
 
 void topPlayersLeaderBoard();
+void playerSearch();
 
 #endif
