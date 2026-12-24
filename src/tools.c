@@ -5,27 +5,42 @@
 #include "ui.h"
 #include "game.h"
 #include <ctype.h>
+#include <time.h>
 
 void readLine(char *buffer, int size)
 {
-    if(fgets(buffer, size, stdin) == NULL)
+    if (fgets(buffer, size, stdin) == NULL)
     {
         buffer[0] = '\0';
         clearerr(stdin);
         return;
-
     }
     char *nl = strchr(buffer, '\n');
-    if(nl)
+    if (nl)
     {
         *nl = '\0';
     }
     else
     {
         int c;
-        while ((c = getchar()) != '\n' && c != EOF) { }
+        while ((c = getchar()) != '\n' && c != EOF)
+        {
+        }
     }
+}
 
+DATE_1 getDate()
+{
+    time_t now = time(NULL);
+    struct tm *t = localtime(&now);
+
+    DATE_1 d;
+    d.Day = t->tm_mday;
+    d.Month = t->tm_mon + 1;
+    d.Year = t->tm_year + 1900;
+    d.Hour = t->tm_hour;
+    d.Minute = t->tm_min;
+    return d;
 }
 
 int readInt(int min, int max)
@@ -36,9 +51,9 @@ int readInt(int min, int max)
     {
         readLine(buffer, sizeof buffer);
         char *end;
-        long digit = strtol(buffer, &end, 10);      
+        long digit = strtol(buffer, &end, 10);
 
-        if (end == buffer || *end != '\0')           
+        if (end == buffer || *end != '\0')
         {
             msg("ENTER ONLY NUMBERS: ", RED, BOLD, BG_WHITE);
         }
@@ -48,11 +63,10 @@ int readInt(int min, int max)
         }
         else
         {
-            return (int)digit;                       
+            return (int)digit;
         }
     }
 }
-
 
 void clearScreen()
 {
@@ -72,7 +86,7 @@ int checkName(char *name)
     if (name[0] == '\0')
     {
         msg("NAME CAN'T BE EMPTY \n", RED, BOLD, BG_WHITE);
-        return ERROR;
+        return FAILED_1;
     }
 
     int i = 0;
@@ -81,7 +95,7 @@ int checkName(char *name)
         if (!isalpha((unsigned char)name[i]))
         {
             msg("NAME CAN ONLY CONTAIN LETTERS \n", RED, BOLD, BG_WHITE);
-            return ERROR;
+            return FAILED_1;
         }
         i++;
     }
@@ -98,9 +112,31 @@ void readName(char *prompt, char *out)
         readLine(buffer, sizeof buffer);
         if (checkName(buffer) == SUCCESS)
         {
-            toLowerCase((char*)&buffer);
+            toLowerCase((char *)&buffer);
             strcpy(out, buffer);
-            return;                         
+            return;
         }
     }
+}
+
+int checkCommand(char *command)
+{
+    if (strlen(command) != 1)
+    {
+        return FAILED_1;
+    }
+
+    char c = (char)toupper((unsigned char)command[0]);
+
+    if (c >= '1' && c <= '7')
+    {
+        return c - '0';
+    }
+
+    if (c == 'U' || c == 'R' || c == 'N' || c == 'S' || c == 'Q')
+    {
+        return c;
+    }
+
+    return FAILED_1;
 }

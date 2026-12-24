@@ -8,7 +8,7 @@
 #define ROWS 6
 #define COLS 7
 #define MAX_MOVES 42
-#define ERROR -1
+#define FAILED_1 -1
 
 #define EMPTY    ' '              
 #define P1_PIECE 'X'               
@@ -18,8 +18,8 @@
 #define MAX_AGE 105
 #define SUCCESS 6767
 
-#define PVC 1
-#define PVP 2
+#define PVC 2
+#define PVP 1
 
 
 typedef struct 

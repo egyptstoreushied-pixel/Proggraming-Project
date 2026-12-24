@@ -2,6 +2,7 @@
 #include <stdio.h> 
 #include "game.h"
 #include <string.h>
+#include <tools.h>
 #include <stdarg.h>
 
 void msg(char *msg, char *color, char*style,char*bg)
@@ -18,6 +19,32 @@ void msgf(char *color, char *style, char *bg, const char *format, ...)
     printf("%s", RESET);                 /* everything off */
 
     va_end(args);                        /* finish reading */
+}
+
+void printCommand(const char *key, const char *label)
+{
+    msgf(YELLOW, BOLD, NONE, "[%s]", key);
+    msgf(WHITE, NONE, NONE, " %-9s", label);
+}
+
+void displayLowerHeader()
+{
+    printf("  ");
+    msg("===============================================", RED, NONE, NONE);
+    printf("\n  ");
+
+    printCommand("1-7", "Drop");
+    printCommand("U", "Undo");
+    printCommand("R", "Redo");
+    printf("\n  ");
+
+    printCommand("N", "Restart");
+    printCommand("S", "Save");
+    printCommand("Q", "Quit");
+    printf("\n  ");
+
+    msg("===============================================", RED, NONE, NONE);
+    printf("\n\n");
 }
 
 void displayBoard(char Board[ROWS][COLS])
@@ -53,6 +80,7 @@ void displayBoard(char Board[ROWS][COLS])
 
 void displayGame(GAME game)
 {
+    clearScreen();
     msgf(YELLOW,BOLD,NONE,"Game Id: %d \n", game.Id);
     if(game.Mode == 1)
     {

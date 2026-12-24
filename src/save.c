@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "profile.h"
 #include <string.h>
+#include "tools.h"
 #include "ui.h"
 
 int CheckIfProfileExist(PROFILE profile)
@@ -122,3 +123,23 @@ int generateGameId()
 
     return id;
 }
+
+void saveGameHistory(GAME *game, char *result)
+{
+    FILE *file = fopen("Data/history.txt","a");
+    DATE_1 d = getDate();
+    if(file == NULL)
+    {
+        msg("ERROR Reading PROFILE", RED, BOLD, "");
+        return;
+    }
+    fprintf(file, "%d|%02d/%02d/%04d %02d:%02d|%s|%s %s %s|%d|%s %s %s|%d|%s\n",
+        game->Id,
+        d.Day, d.Month, d.Year, d.Hour, d.Minute,
+        game->Mode == PVP ? "PvP" : "PvC",
+        game->p1.first, game->p1.middle, game->p1.last, game->Score1,
+        game->p2.first, game->p2.middle, game->p2.last, game->Score2,
+        result);
+    fclose(file);
+}
+

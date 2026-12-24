@@ -6,10 +6,119 @@
 #include <windows.h>
 #include "engine.h"
 #include <stdlib.h>
+#include <string.h>
+#include "game.h"
+#include "score.h"
+#include <ctype.h>
+
+void initializeBoard(char Board[ROWS][COLS])
+{
+    for (int r = 0; r < ROWS; r++)
+    {
+        for (int c = 0; c < COLS; c++)
+        {
+            Board[r][c] = EMPTY; /* EMPTY is ' ' in game.h */
+        }
+    }
+}
+
+int Gravity(char Board[ROWS][COLS], int colum)
+{
+    int i;
+    for(i = ROWS - 1;i>=0;i--)
+    {
+        if(Board[i][colum] == EMPTY)
+        {
+            return i;
+        }
+    }
+    return FAILED_1;
+}
+
+void playMove(GAME *game)
+{
+    msg("Pick: ", BLUE, "", "");
+    char move_c[32];
+    readLine(move_c, sizeof (move_c));
+    int cmd = checkCommand(move_c);
+    if (cmd >= 1 && cmd <= 7)
+    {
+        int row = Gravity(game->Board, cmd-1);
+        if (row != FAILED_1)
+        {
+            game->Board[row][cmd-1] = (game->Turn == 1) ? P1_PIECE : P2_PIECE;
+            game->Moves += 1;
+            game->Turn = (game->Turn == 1) ? 2 : 1;
+            game->UndoTop += 1;
+            game->RedoTop = 0;
+            game->Score1 = calculateP1Score(game->Board);
+            game->Score2 = calculateP2Score(game->Board);
+            clearScreen();
+            displayGame(*game);
+            displayLowerHeader();
+        }
+        else
+        {
+            msg("Colum Full\n", RED, BOLD, "");
+            Sleep(1000);
+            clearScreen();
+            displayGame(*game);
+            displayLowerHeader();
+            playMove(game);
+        }
+    }
+    else
+    {
+        msg("PICK VAILD OPTION\n", RED, BOLD, "");
+    }
+}
+
+void draw(GAME *game)
+{
+    char msg[] = "Draw";
+    saveGameHistory(game,msg);
+}
+void p1Win(GAME *game)
+{
+    char msg[] = "Player 1 Won";
+    saveGameHistory(game,msg);
+}
+void p2Win(GAME *game)
+{
+    char msg[] = "Player 2 Won";
+    saveGameHistory(game,msg);
+}
 
 void playPVP(GAME *game, PROFILE *p1, PROFILE *p2)
 {
     game->Id = generateGameId();
     game->Mode = 1;
-    
+    game->Date = getDate();
+    game->p1 = *p1;
+    game->p2 = *p2;
+    game->Score1 = 0;
+    game->Score2 = 0;
+    game->Moves = 0;
+    game->Turn = 1;
+    game->UndoTop = 0;
+    game->RedoTop = 0;
+    initializeBoard(game->Board);
+    displayGame(*game);
+    displayLowerHeader();
+    while (game->Moves != MAX_MOVES)
+    {
+        playMove(game);
+    }
+    if(game->Score1 == game->Score2)
+    {
+        draw(game);
+    }
+    else if(game->Score1 > game->Score2)
+    {
+        p1Win(game);
+    }
+    else if(game->Score1 < game->Score2)
+    {
+        p2Win(game);
+    }
 }
