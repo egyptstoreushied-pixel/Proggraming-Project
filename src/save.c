@@ -211,3 +211,51 @@ void updatePlayerStats(PROFILE *player, int score, int result) // 1 mean won , 0
 
     saveAllProfiles(list, count);
 }
+
+int saveGame(GAME *game)
+{
+    if (game->Moves == 0)
+    {
+        msg("CANT SAVE EMPTY GAME\n", RED, BOLD, "");
+        return 0;
+    }
+    char filePath[255];
+    sprintf(filePath, "Data/Games/game_%d.txt", game->Id);
+    FILE *file = fopen(filePath, "w");
+    if (file == NULL)
+        return 0;
+    DATE_1 d = getDate();
+    fprintf(file, "GAME_ID: %d\n", game->Id);
+    fprintf(file, "DATE: %02d/%02d/%04d %02d:%02d\n", d.Day, d.Month, d.Year, d.Hour, d.Minute);
+    fprintf(file, "MODE: %s\n", game->Mode == PVP ? "PvP" : "PvC");
+    fprintf(file, "TURN: %d\n", game->Turn);
+    fprintf(file, "P1: %s %s %s\n", game->p1.first, game->p1.middle, game->p1.last);
+    fprintf(file, "P2: %s %s %s\n", game->p2.first, game->p2.middle, game->p2.last);
+    fprintf(file, "P1_SCORE: %d\n", game->Score1);
+    fprintf(file, "P2_SCORE: %d\n", game->Score2);
+    fprintf(file, "BOARD:\n");
+
+    for (int r = 0; r < ROWS; r++)
+    {
+        for (int c = 0; c < COLS; c++)
+        {
+            char cell = game->Board[r][c];
+            fputc(cell == EMPTY ? '.' : cell, file);
+        }
+        fputc('\n', file);
+    }
+
+    fclose(file);
+    return 1;
+}
+
+void removeGameSave(GAME *game)
+{
+    char filePath[255];
+    sprintf(filePath, "Data/Games/game_%d.txt", game->Id);
+    FILE *file = fopen(filePath, "w");
+    if (file == NULL)
+        return;
+    fclose(file);
+    remove(filePath);
+}

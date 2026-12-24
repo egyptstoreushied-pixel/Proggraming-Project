@@ -25,9 +25,9 @@ void initializeBoard(char Board[ROWS][COLS])
 int Gravity(char Board[ROWS][COLS], int colum)
 {
     int i;
-    for(i = ROWS - 1;i>=0;i--)
+    for (i = ROWS - 1; i >= 0; i--)
     {
-        if(Board[i][colum] == EMPTY)
+        if (Board[i][colum] == EMPTY)
         {
             return i;
         }
@@ -39,14 +39,14 @@ void playMove(GAME *game)
 {
     msg("Pick: ", BLUE, "", "");
     char move_c[32];
-    readLine(move_c, sizeof (move_c));
+    readLine(move_c, sizeof(move_c));
     int cmd = checkCommand(move_c);
     if (cmd >= 1 && cmd <= 7)
     {
-        int row = Gravity(game->Board, cmd-1);
+        int row = Gravity(game->Board, cmd - 1);
         if (row != FAILED_1)
         {
-            game->Board[row][cmd-1] = (game->Turn == 1) ? P1_PIECE : P2_PIECE;
+            game->Board[row][cmd - 1] = (game->Turn == 1) ? P1_PIECE : P2_PIECE;
             game->Moves += 1;
             game->Turn = (game->Turn == 1) ? 2 : 1;
             game->UndoTop += 1;
@@ -67,9 +67,84 @@ void playMove(GAME *game)
             playMove(game);
         }
     }
+    else if (cmd == 'S')
+    {
+        saveGame(game);
+    }
     else
     {
         msg("PICK VAILD OPTION\n", RED, BOLD, "");
+    }
+}
+
+int pickRandomCol(GAME *game)
+{
+    int col;
+    do
+    {
+        col = rand() % COLS;
+    } while (game->Board[0][col] != EMPTY);
+
+    return col;
+}
+
+void playMovePVC(GAME *game)
+{
+    if (game->Turn == 2)
+    {
+        int col = pickRandomCol;
+        int row = Gravity(game->Board, col);
+        game->Board[row][col] = P2_PIECE;
+        game->Moves += 1;
+        game->Turn = 1;
+        game->UndoTop += 1;
+        game->RedoTop = 0;
+        game->Score1 = calculateP1Score(game->Board);
+        game->Score2 = calculateP2Score(game->Board);
+        clearScreen();
+        displayGame(*game);
+        displayLowerHeader();
+    }
+    else
+    {
+        msg("Pick: ", BLUE, "", "");
+        char move_c[32];
+        readLine(move_c, sizeof(move_c));
+        int cmd = checkCommand(move_c);
+        if (cmd >= 1 && cmd <= 7)
+        {
+            int row = Gravity(game->Board, cmd - 1);
+            if (row != FAILED_1)
+            {
+                game->Board[row][cmd - 1] = (game->Turn == 1) ? P1_PIECE : P2_PIECE;
+                game->Moves += 1;
+                game->Turn = (game->Turn == 1) ? 2 : 1;
+                game->UndoTop += 1;
+                game->RedoTop = 0;
+                game->Score1 = calculateP1Score(game->Board);
+                game->Score2 = calculateP2Score(game->Board);
+                clearScreen();
+                displayGame(*game);
+                displayLowerHeader();
+            }
+            else
+            {
+                msg("Colum Full\n", RED, BOLD, "");
+                Sleep(1000);
+                clearScreen();
+                displayGame(*game);
+                displayLowerHeader();
+                playMove(game);
+            }
+        }
+        else if (cmd == 'S')
+        {
+            saveGame(game);
+        }
+        else
+        {
+            msg("PICK VAILD OPTION\n", RED, BOLD, "");
+        }
     }
 }
 
@@ -77,25 +152,32 @@ void draw(GAME *game)
 {
     msg("DRAW\n", BLUE, BOLD, "");
     char msg[] = "Draw";
-    saveGameHistory(game,msg);
-    updatePlayerStats(&game->p1,game->Score1,0);
-    updatePlayerStats(&game->p2,game->Score2,0);
+    saveGameHistory(game, msg);
+    updatePlayerStats(&game->p1, game->Score1, 0);
+    updatePlayerStats(&game->p2, game->Score2, 0);
 }
 void p1Win(GAME *game)
 {
     msg("Player 1 Won\n", BLUE, BOLD, "");
     char msg[] = "Player 1 Won";
-    saveGameHistory(game,msg);
-    updatePlayerStats(&game->p1,game->Score1,1);
-    updatePlayerStats(&game->p2,game->Score2,-1);
+    saveGameHistory(game, msg);
+    updatePlayerStats(&game->p1, game->Score1, 1);
+    updatePlayerStats(&game->p2, game->Score2, -1);
 }
 void p2Win(GAME *game)
 {
     msg("Player 2 Won\n", BLUE, BOLD, "");
     char msg[] = "Player 2 Won";
-    saveGameHistory(game,msg);
-    updatePlayerStats(&game->p1,game->Score1,-1);
-    updatePlayerStats(&game->p2,game->Score2,1);
+    saveGameHistory(game, msg);
+    updatePlayerStats(&game->p1, game->Score1, -1);
+    updatePlayerStats(&game->p2, game->Score2, 1);
+}
+void ComputerWon(GAME *game)
+{
+    msg("Player 2 [CPU] Won\n", BLUE, BOLD, "");
+    char msg[] = "Player 2 Won";
+    saveGameHistory(game, msg);
+    updatePlayerStats(&game->p1, game->Score1, -1);
 }
 
 void playPVP(GAME *game, PROFILE *p1, PROFILE *p2)
@@ -118,16 +200,51 @@ void playPVP(GAME *game, PROFILE *p1, PROFILE *p2)
     {
         playMove(game);
     }
-    if(game->Score1 == game->Score2)
+    removeGameSave(game);
+    if (game->Score1 == game->Score2)
     {
         draw(game);
     }
-    else if(game->Score1 > game->Score2)
+    else if (game->Score1 > game->Score2)
     {
         p1Win(game);
     }
-    else if(game->Score1 < game->Score2)
+    else if (game->Score1 < game->Score2)
     {
         p2Win(game);
+    }
+}
+
+void playPVC(GAME *game, PROFILE *p1)
+{
+    game->Id = generateGameId();
+    game->Mode = 2;
+    game->Date = getDate();
+    game->p1 = *p1;
+    game->Score1 = 0;
+    game->Score2 = 0;
+    game->Moves = 0;
+    game->Turn = 1;
+    game->UndoTop = 0;
+    game->RedoTop = 0;
+    initializeBoard(game->Board);
+    displayGame(*game);
+    displayLowerHeader();
+    while (game->Moves != MAX_MOVES)
+    {
+        playMovePVC(game);
+    }
+    removeGameSave(game);
+    if (game->Score1 == game->Score2)
+    {
+        draw(game);
+    }
+    else if (game->Score1 > game->Score2)
+    {
+        p1Win(game);
+    }
+    else if (game->Score1 < game->Score2)
+    {
+        ComputerWon(game);
     }
 }

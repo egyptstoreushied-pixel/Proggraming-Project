@@ -7,4 +7,6 @@ PROFILE LoadProfileData(PROFILE profile);
 int generateGameId();
 int checkIfGameIdTaken(int id);
 void saveGameHistory(GAME *game, char *result);
+int saveGame(GAME *game);
+void removeGameSave(GAME *game);
 #endif
