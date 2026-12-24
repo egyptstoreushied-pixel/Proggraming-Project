@@ -11,6 +11,19 @@
 PROFILE profile;
 GAME game;
 
+void leadboard()
+{
+    clearScreen();
+    msg("Choose Option: \n", RED, BOLD, BG_WHITE);
+    msg("[1] Top Players Leaderboard\n", BLUE, BOLD, NONE);
+    msg("[2] Search by Player Name\n", BLUE, BOLD, NONE);
+    msg("[3] Highest Score Record\n", BLUE, BOLD, NONE);
+    msg("[4] Recent Matches\n", BLUE, BOLD, NONE);
+    msg("[5] Back to Main Menu\n", BLUE, BOLD, NONE);
+    int chooice = readInt(1, 5);
+    
+}
+
 void mainmenu()
 {
     clearScreen();
@@ -86,6 +99,21 @@ void mainmenu()
             
         }
         mainmenu();
+    }
+    else if (chooice == 4)
+    {
+        leadboard();
+    }
+    else if (chooice == 5)
+    {
+        displayRules();
+        mainmenu();
+    }
+    else if (chooice == 6)
+    {
+        msg("GAME CLOSING!\n", RED, BOLD, NONE);
+        Sleep(1000);
+        exit(0);
     }
 }
 

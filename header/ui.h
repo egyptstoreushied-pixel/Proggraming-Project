@@ -27,5 +27,6 @@ void msgf(char *color, char *style, char *bg, const char *format, ...);
 void displayBoard(char Board[ROWS][COLS]);
 void displayGame(GAME game);
 void displayLowerHeader();
+void displayRules();
 
 #endif

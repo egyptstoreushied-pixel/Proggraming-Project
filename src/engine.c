@@ -35,7 +35,7 @@ int Gravity(char Board[ROWS][COLS], int colum)
     return FAILED_1;
 }
 
-void playMove(GAME *game)
+int playMove(GAME *game)
 {
     msg("Pick: ", BLUE, "", "");
     char move_c[32];
@@ -71,10 +71,15 @@ void playMove(GAME *game)
     {
         saveGame(game);
     }
+    else if (cmd == 'Q')
+    {
+        return 0;
+    }
     else
     {
         msg("PICK VAILD OPTION\n", RED, BOLD, "");
     }
+    return 1;
 }
 
 int pickRandomCol(GAME *game)
@@ -88,7 +93,7 @@ int pickRandomCol(GAME *game)
     return col;
 }
 
-void playMovePVC(GAME *game)
+int playMovePVC(GAME *game)
 {
     if (game->Turn == 2)
     {
@@ -141,11 +146,16 @@ void playMovePVC(GAME *game)
         {
             saveGame(game);
         }
+        else if (cmd == 'Q')
+        {
+            return 0;
+        }
         else
         {
             msg("PICK VAILD OPTION\n", RED, BOLD, "");
         }
     }
+    return 1;
 }
 
 void draw(GAME *game)
@@ -198,7 +208,10 @@ void playPVP(GAME *game, PROFILE *p1, PROFILE *p2)
     displayLowerHeader();
     while (game->Moves != MAX_MOVES)
     {
-        playMove(game);
+        if (playMove(game) == 0)
+        {
+            return;
+        }
     }
     removeGameSave(game);
     if (game->Score1 == game->Score2)
@@ -232,7 +245,10 @@ void playPVC(GAME *game, PROFILE *p1)
     displayLowerHeader();
     while (game->Moves != MAX_MOVES)
     {
-        playMovePVC(game);
+        if (playMovePVC(game) == 0)
+        {
+            return;
+        }
     }
     removeGameSave(game);
     if (game->Score1 == game->Score2)
@@ -257,7 +273,10 @@ void playLoadedGame(GAME *game)
     {
         while (game->Moves != MAX_MOVES)
         {
-            playMove(game);
+            if (playMove(game) == 0)
+            {
+                return;
+            }
         }
         removeGameSave(game);
         if (game->Score1 == game->Score2)
@@ -277,7 +296,10 @@ void playLoadedGame(GAME *game)
     {
         while (game->Moves != MAX_MOVES)
         {
-            playMovePVC(game);
+            if (playMovePVC(game) == 0)
+            {
+                return;
+            }
         }
         removeGameSave(game);
         if (game->Score1 == game->Score2)

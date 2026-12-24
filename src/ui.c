@@ -95,3 +95,40 @@ void displayGame(GAME game)
     displayBoard(game.Board);
     
 }
+
+void displayRules()
+{
+    clearScreen();
+    msg("            HOW TO PLAY & SCORING RULES            \n", WHITE, BOLD, BG_BLUE);
+    printf("\n");
+
+    msg("THE GAME\n", YELLOW, BOLD, NONE);
+    msg("  - The board has 6 rows and 7 columns.\n", WHITE, NONE, NONE);
+    msg("  - Player 1 is X, Player 2 (or the Computer) is O.\n", WHITE, NONE, NONE);
+    msg("  - Players take turns dropping a piece into a column (1-7).\n", WHITE, NONE, NONE);
+    msg("  - The piece falls to the lowest empty cell in that column.\n", WHITE, NONE, NONE);
+    msg("  - The game does NOT stop at the first 4 in a row:\n", WHITE, NONE, NONE);
+    msg("    it continues until all 42 cells are full.\n", WHITE, NONE, NONE);
+    printf("\n");
+
+    msg("SCORING\n", YELLOW, BOLD, NONE);
+    msg("  Chains count horizontally, vertically and diagonally:\n", WHITE, NONE, NONE);
+    msg("    4 in a row  =  100 points\n", WHITE, BOLD, NONE);
+    msg("    5 in a row  =  150 points\n", WHITE, BOLD, NONE);
+    msg("    6 in a row  =  200 points\n", WHITE, BOLD, NONE);
+    msg("  A longer chain is worth its full value (not +50).\n", WHITE, NONE, NONE);
+    msg("  The player with the highest score at the end wins.\n", WHITE, NONE, NONE);
+    printf("\n");
+
+    msg("COMMANDS DURING A GAME\n", YELLOW, BOLD, NONE);
+    msg("  [1-7]", YELLOW, BOLD, NONE); msg("  Drop a piece in that column\n", WHITE, NONE, NONE);
+    msg("  [U]  ", YELLOW, BOLD, NONE); msg("  Undo the last move\n", WHITE, NONE, NONE);
+    msg("  [R]  ", YELLOW, BOLD, NONE); msg("  Redo a move you undid\n", WHITE, NONE, NONE);
+    msg("  [N]  ", YELLOW, BOLD, NONE); msg("  Restart the game\n", WHITE, NONE, NONE);
+    msg("  [S]  ", YELLOW, BOLD, NONE); msg("  Save the game\n", WHITE, NONE, NONE);
+    msg("  [Q]  ", YELLOW, BOLD, NONE); msg("  Quit to the main menu\n", WHITE, NONE, NONE);
+    printf("\n");
+
+    msg("Press Enter to go back...", BLUE, BOLD, NONE);
+    getchar();
+}
