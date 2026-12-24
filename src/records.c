@@ -290,6 +290,7 @@ void dateSearch()
                  id, date, mode, p1, s1, p2, s2, result);
         }
     }
+    fclose(file);
     msg("Press Enter to go back...", BLUE, BOLD, NONE);
     getchar();
 }

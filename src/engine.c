@@ -11,6 +11,9 @@
 #include "score.h"
 #include <ctype.h>
 
+void RestartPVP(GAME *game, PROFILE *p1, PROFILE *p2);
+void RestartPVC(GAME *game, PROFILE *p1);
+
 void initializeBoard(char Board[ROWS][COLS])
 {
     for (int r = 0; r < ROWS; r++)
@@ -74,6 +77,10 @@ int playMove(GAME *game)
     else if (cmd == 'Q')
     {
         return 0;
+    }
+    else if (cmd == 'N')
+    {
+        RestartPVP(game, &game->p1, &game->p2);
     }
     else
     {
@@ -150,6 +157,10 @@ int playMovePVC(GAME *game)
         {
             return 0;
         }
+        else if (cmd == 'N')
+        {
+            RestartPVC(game, &game->p1);
+        }
         else
         {
             msg("PICK VAILD OPTION\n", RED, BOLD, "");
@@ -189,6 +200,80 @@ void ComputerWon(GAME *game)
     saveGameHistory(game, msg);
     updatePlayerStats(&game->p1, game->Score1, -1);
 }
+
+void RestartPVP(GAME *game, PROFILE *p1, PROFILE *p2)
+{
+    game->Mode = 1;
+    game->Date = getDate();
+    game->p1 = *p1;
+    game->p2 = *p2;
+    game->Score1 = 0;
+    game->Score2 = 0;
+    game->Moves = 0;
+    game->Turn = 1;
+    game->UndoTop = 0;
+    game->RedoTop = 0;
+    initializeBoard(game->Board);
+    displayGame(*game);
+    displayLowerHeader();
+    while (game->Moves != MAX_MOVES)
+    {
+        if (playMove(game) == 0)
+        {
+            return;
+        }
+    }
+    removeGameSave(game);
+    if (game->Score1 == game->Score2)
+    {
+        draw(game);
+    }
+    else if (game->Score1 > game->Score2)
+    {
+        p1Win(game);
+    }
+    else if (game->Score1 < game->Score2)
+    {
+        p2Win(game);
+    }
+}
+
+void RestartPVC(GAME *game, PROFILE *p1)
+{
+    game->Mode = 2;
+    game->Date = getDate();
+    game->p1 = *p1;
+    game->Score1 = 0;
+    game->Score2 = 0;
+    game->Moves = 0;
+    game->Turn = 1;
+    game->UndoTop = 0;
+    game->RedoTop = 0;
+    initializeBoard(game->Board);
+    displayGame(*game);
+    displayLowerHeader();
+    while (game->Moves != MAX_MOVES)
+    {
+        if (playMovePVC(game) == 0)
+        {
+            return;
+        }
+    }
+    removeGameSave(game);
+    if (game->Score1 == game->Score2)
+    {
+        draw(game);
+    }
+    else if (game->Score1 > game->Score2)
+    {
+        p1Win(game);
+    }
+    else if (game->Score1 < game->Score2)
+    {
+        ComputerWon(game);
+    }
+}
+
 
 void playPVP(GAME *game, PROFILE *p1, PROFILE *p2)
 {

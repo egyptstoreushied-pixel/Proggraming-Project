@@ -82,7 +82,7 @@ void displayGame(GAME game)
 {
     clearScreen();
     msgf(YELLOW,BOLD,NONE,"Game Id: %d \n", game.Id);
-    if(game.Mode == 1)
+    if(game.Mode == PVP)
     {
         msg("Game Mode : PVP\n",YELLOW,BOLD,NONE);
     }
