@@ -21,7 +21,8 @@ void mainmenu()
     msg("[4] LEADBOARD & MATCHES HISTORY & Match History Queries\n", BLUE, BOLD, NONE);
     msg("[5] HOW TO PLAY/RULES\n", BLUE, BOLD, NONE);
     msg("[6] EXIT GAME\n", BLUE, BOLD, NONE);
-    if (readInt(1, 6) == 1)
+    int chooice = readInt(1, 6);
+    if (chooice == 1)
     {
         clearScreen();
         msg("Choose Option For Second Player:  \n", RED, BOLD, BG_WHITE);
@@ -63,6 +64,12 @@ void mainmenu()
                 mainmenu();
             }
         }
+    }
+    else if (chooice == 2)
+    {
+        playPVC(&game, &profile);
+        Sleep(500);
+        mainmenu();
     }
 }
 

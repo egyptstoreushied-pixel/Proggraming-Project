@@ -2,5 +2,6 @@
 #define ENGINE_H
 
 void playPVP(GAME *game, PROFILE *p1, PROFILE *p2);
+void playPVC(GAME *game, PROFILE *p1);
 
 #endif

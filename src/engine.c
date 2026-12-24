@@ -92,7 +92,7 @@ void playMovePVC(GAME *game)
 {
     if (game->Turn == 2)
     {
-        int col = pickRandomCol;
+        int col = pickRandomCol(game);
         int row = Gravity(game->Board, col);
         game->Board[row][col] = P2_PIECE;
         game->Moves += 1;
