@@ -9,6 +9,7 @@
 #define COLS 7
 #define MAX_MOVES 42
 #define FAILED_1 -1
+#define MAX_PROFILES 6767
 
 #define EMPTY    ' '              
 #define P1_PIECE 'X'               

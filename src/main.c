@@ -14,63 +14,65 @@ GAME game;
 void mainmenu()
 {
     clearScreen();
-    msg("Choose Option: \n",RED, BOLD,BG_WHITE);
-    msg("[1] PVP\n",BLUE,BOLD,NONE);
-    msg("[2] PVC\n",BLUE,BOLD,NONE);
-    msg("[3] LOAD GAME\n",BLUE,BOLD,NONE);
-    msg("[4] LEADBOARD & MATCHES HISTORY & Match History Queries\n",BLUE,BOLD,NONE);
-    msg("[5] HOW TO PLAY/RULES\n",BLUE,BOLD,NONE);
-    msg("[6] EXIT GAME\n",BLUE,BOLD,NONE);
-    if(readInt(1,6) == 1)
+    msg("Choose Option: \n", RED, BOLD, BG_WHITE);
+    msg("[1] PVP\n", BLUE, BOLD, NONE);
+    msg("[2] PVC\n", BLUE, BOLD, NONE);
+    msg("[3] LOAD GAME\n", BLUE, BOLD, NONE);
+    msg("[4] LEADBOARD & MATCHES HISTORY & Match History Queries\n", BLUE, BOLD, NONE);
+    msg("[5] HOW TO PLAY/RULES\n", BLUE, BOLD, NONE);
+    msg("[6] EXIT GAME\n", BLUE, BOLD, NONE);
+    if (readInt(1, 6) == 1)
     {
         clearScreen();
-        msg("Choose Option For Second Player:  \n",RED, BOLD,BG_WHITE);
-        msg("[1] Create New Profile\n",BLUE,BOLD,NONE);
-        msg("[2] Load Profile\n",BLUE,BOLD,NONE);
-        if(readInt(1,2) == 1)
-        
-    {
-        PROFILE pvpProfile = createProfile();
-        playPVP(&game, &profile, &pvpProfile);
-        
-    }
-    else
-    {
-        PROFILE profileDummy;
-        PROFILE pvpProfile;
-        readName("Enter First Name: ", profileDummy.first);
-        readName("Enter Middle Name: ", profileDummy.middle);
-        readName("Enter Last Name: ", profileDummy.last);
-    if (CheckIfProfileExist(profileDummy) == 1)
-    {
-        
-        pvpProfile = LoadProfileData(profileDummy);
-        if(strcmp(profile.first, pvpProfile.first) == 0 && strcmp(profile.middle, pvpProfile.middle) == 0 && strcmp(profile.last, pvpProfile.last) == 0)
+        msg("Choose Option For Second Player:  \n", RED, BOLD, BG_WHITE);
+        msg("[1] Create New Profile\n", BLUE, BOLD, NONE);
+        msg("[2] Load Profile\n", BLUE, BOLD, NONE);
+        if (readInt(1, 2) == 1)
+
+        {
+            PROFILE pvpProfile = createProfile();
+            playPVP(&game, &profile, &pvpProfile);
+            Sleep(500);
+            mainmenu();
+        }
+        else
+        {
+            PROFILE profileDummy;
+            PROFILE pvpProfile;
+            readName("Enter First Name: ", profileDummy.first);
+            readName("Enter Middle Name: ", profileDummy.middle);
+            readName("Enter Last Name: ", profileDummy.last);
+            if (CheckIfProfileExist(profileDummy) == 1)
             {
-                msg("THIS THE CURRENT USED PROFILE CHOOSE ANOTHER ONE\n", RED,BOLD,"");
+
+                pvpProfile = LoadProfileData(profileDummy);
+                if (strcmp(profile.first, pvpProfile.first) == 0 && strcmp(profile.middle, pvpProfile.middle) == 0 && strcmp(profile.last, pvpProfile.last) == 0)
+                {
+                    msg("THIS THE CURRENT USED PROFILE CHOOSE ANOTHER ONE\n", RED, BOLD, "");
+                    Sleep(1000);
+                    mainmenu();
+                }
+                playPVP(&game, &profile, &pvpProfile);
+                Sleep(500);
+                mainmenu();
+            }
+            else
+            {
+                msg("PROFILE DONT EXISTS\n", RED, BOLD, "");
                 Sleep(1000);
                 mainmenu();
             }
-       playPVP(&game, &profile, &pvpProfile);
-       
-    }
-    else
-    {
-        msg("PROFILE DONT EXISTS\n", RED,BOLD,"");
-        Sleep(1000);
-        mainmenu();
-    }
-    }
+        }
     }
 }
 
 void bootmenu()
 {
     clearScreen();
-    msg("Choose Option: \n",RED, BOLD,BG_WHITE);
-    msg("[1] Create New Profile\n",BLUE,BOLD,NONE);
-    msg("[2] Load Profile\n",BLUE,BOLD,NONE);
-    if(readInt(1,2) == 1)
+    msg("Choose Option: \n", RED, BOLD, BG_WHITE);
+    msg("[1] Create New Profile\n", BLUE, BOLD, NONE);
+    msg("[2] Load Profile\n", BLUE, BOLD, NONE);
+    if (readInt(1, 2) == 1)
     {
         profile = createProfile();
         mainmenu();
@@ -81,23 +83,23 @@ void bootmenu()
         readName("Enter First Name: ", profileDummy.first);
         readName("Enter Middle Name: ", profileDummy.middle);
         readName("Enter Last Name: ", profileDummy.last);
-    if (CheckIfProfileExist(profileDummy) == 1)
-    {
-        
-       profile = LoadProfileData(profileDummy);
-       mainmenu();
-    }
-    else
-    {
-        msg("PROFILE DONT EXISTS\n", RED,BOLD,"");
-        Sleep(1000);
-        bootmenu();
-    }
-    }
+        if (CheckIfProfileExist(profileDummy) == 1)
+        {
 
+            profile = LoadProfileData(profileDummy);
+            mainmenu();
+        }
+        else
+        {
+            msg("PROFILE DONT EXISTS\n", RED, BOLD, "");
+            Sleep(1000);
+            bootmenu();
+        }
+    }
 }
 
-int main() {
+int main()
+{
     srand((unsigned)time(NULL));
     bootmenu();
     return 0;

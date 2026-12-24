@@ -118,7 +118,7 @@ int generateGameId()
     int id;
     do
     {
-        id = 1000 + rand() % 9000; 
+        id = 1000 + rand() % 9000;
     } while (checkIfGameIdTaken(id));
 
     return id;
@@ -126,20 +126,88 @@ int generateGameId()
 
 void saveGameHistory(GAME *game, char *result)
 {
-    FILE *file = fopen("Data/history.txt","a");
+    FILE *file = fopen("Data/history.txt", "a");
     DATE_1 d = getDate();
-    if(file == NULL)
+    if (file == NULL)
     {
         msg("ERROR Reading PROFILE", RED, BOLD, "");
         return;
     }
     fprintf(file, "%d|%02d/%02d/%04d %02d:%02d|%s|%s %s %s|%d|%s %s %s|%d|%s\n",
-        game->Id,
-        d.Day, d.Month, d.Year, d.Hour, d.Minute,
-        game->Mode == PVP ? "PvP" : "PvC",
-        game->p1.first, game->p1.middle, game->p1.last, game->Score1,
-        game->p2.first, game->p2.middle, game->p2.last, game->Score2,
-        result);
+            game->Id,
+            d.Day, d.Month, d.Year, d.Hour, d.Minute,
+            game->Mode == PVP ? "PvP" : "PvC",
+            game->p1.first, game->p1.middle, game->p1.last, game->Score1,
+            game->p2.first, game->p2.middle, game->p2.last, game->Score2,
+            result);
     fclose(file);
 }
 
+int loadAllProfiles(PROFILE list[], int max)
+{
+    FILE *file = fopen("Data/players.txt", "r");
+    if (file == NULL)
+        return 0;
+
+    int count = 0;
+    char line[256];
+    while (count < max && fgets(line, sizeof line, file) != NULL)
+    {
+        PROFILE p;
+        if (sscanf(line, "%19s %19s %19s %d %d %d %d %d %d",
+                   p.first, p.middle, p.last, &p.age,
+                   &p.matches, &p.wins, &p.draws, &p.losses, &p.highest) == 9)
+        {
+            list[count] = p;
+            count++;
+        }
+    }
+    fclose(file);
+    return count;
+}
+
+void saveAllProfiles(PROFILE list[], int count)
+{
+    FILE *file = fopen("Data/players.txt", "w");
+    if (file == NULL)
+        return;
+
+    for (int i = 0; i < count; i++)
+    {
+        fprintf(file, "%s %s %s %d %d %d %d %d %d\n",
+                list[i].first, list[i].middle, list[i].last, list[i].age,
+                list[i].matches, list[i].wins, list[i].draws, list[i].losses,
+                list[i].highest);
+    }
+    fclose(file);
+}
+
+void updatePlayerStats(PROFILE *player, int score, int result) // 1 mean won , 0 draw , -1 lose
+{
+    PROFILE list[MAX_PROFILES];
+    int count = loadAllProfiles(list, MAX_PROFILES);
+
+    for (int i = 0; i < count; i++)
+    {
+        if (strcmp(list[i].first, player->first) == 0 &&
+            strcmp(list[i].middle, player->middle) == 0 &&
+            strcmp(list[i].last, player->last) == 0)
+        {
+            list[i].matches++;
+            if (result == 1)
+                list[i].wins++;
+            else if (result == -1)
+                list[i].losses++;
+            else
+                list[i].draws++;
+
+            if (score > list[i].highest)
+                list[i].highest = score;
+
+            *player = list[i];
+            break;
+        }
+    }
+
+    saveAllProfiles(list, count);
+}

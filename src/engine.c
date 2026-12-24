@@ -75,18 +75,27 @@ void playMove(GAME *game)
 
 void draw(GAME *game)
 {
+    msg("DRAW\n", BLUE, BOLD, "");
     char msg[] = "Draw";
     saveGameHistory(game,msg);
+    updatePlayerStats(&game->p1,game->Score1,0);
+    updatePlayerStats(&game->p2,game->Score2,0);
 }
 void p1Win(GAME *game)
 {
+    msg("Player 1 Won\n", BLUE, BOLD, "");
     char msg[] = "Player 1 Won";
     saveGameHistory(game,msg);
+    updatePlayerStats(&game->p1,game->Score1,1);
+    updatePlayerStats(&game->p2,game->Score2,-1);
 }
 void p2Win(GAME *game)
 {
+    msg("Player 2 Won\n", BLUE, BOLD, "");
     char msg[] = "Player 2 Won";
     saveGameHistory(game,msg);
+    updatePlayerStats(&game->p1,game->Score1,-1);
+    updatePlayerStats(&game->p2,game->Score2,1);
 }
 
 void playPVP(GAME *game, PROFILE *p1, PROFILE *p2)
