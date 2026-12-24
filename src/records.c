@@ -212,3 +212,84 @@ void highestScore()
     msg("Press Enter to go back...", BLUE, BOLD, NONE);
     getchar();
 }
+
+void recentMatches()
+{
+    clearScreen();
+    msg("                 RECENT MATCHES                  \n", WHITE, BOLD, BG_BLUE);
+    char last[5][512];
+    int count = 0;
+    char line[512];
+
+    FILE *file = fopen("Data/history.txt", "r");
+    if (file == NULL)
+    {
+        msg("No completed matches yet.\n", WHITE, NONE, NONE);
+        return;
+    }
+    int id, s1, s2;
+    char when[20], mode[8], p1[MAX_FULL_NAME_LEN], p2[MAX_FULL_NAME_LEN], result[32];
+    while (fgets(line, sizeof(line), file) != NULL)
+    {
+        strcpy(last[count % 5], line); // the % will make it only hold 0 1 2 3 4  so each new cycle will earse the previous giving us the last 5 lines increase for more recent matches
+        count++;
+    }
+    fclose(file);
+    int limit = (count < 5) ? count : 5;
+    for (int k = 0; k < limit; k++)
+    {
+        int slot = (count - 1 - k) % 5;
+        if (sscanf(last[slot], "%d|%19[^|]|%7[^|]|%98[^|]|%d|%98[^|]|%d|%31[^\r\n]",
+                   &id, when, mode, p1, &s1, p2, &s2, result) != 8)
+            continue;
+
+        msgf(WHITE, "", "", "%-6d %-17s %-4s %-32s %-4d %-32s %-4d %s\n",
+             id, when, mode, p1, s1, p2, s2, result);
+    }
+    msg("Press Enter to go back...", BLUE, BOLD, NONE);
+    getchar();
+}
+
+void dateSearch()
+{
+    clearScreen();
+    int day;
+    int month;
+    int year;
+    msg("Enter day: ", BLUE, BOLD, NONE);
+    day = readInt(1, 31);
+    msg("Enter Month: ", BLUE, BOLD, NONE);
+    month = readInt(1, 12);
+    msg("Enter Year: ", BLUE, BOLD, NONE);
+    year = readInt(2000, 2030);
+    clearScreen();
+    msg("                 MATCHES IN THIS DAY                  \n", WHITE, BOLD, BG_BLUE);
+    char line[6767];
+    FILE *file = fopen("Data/history.txt", "r");
+    if (file == NULL)
+    {
+        msg("No completed matches yet.\n", WHITE, NONE, NONE);
+        return;
+    }
+    int id;
+    char date[20];
+    int foundDay;
+    int foundMonth;
+    int foundYear;
+    int s1, s2;
+    char mode[8], p1[MAX_FULL_NAME_LEN], p2[MAX_FULL_NAME_LEN], result[32];
+    while (fgets(line, sizeof(line), file))
+    {
+        sscanf(line, "%d|%19[^|]|%7[^|]|%98[^|]|%d|%98[^|]|%d|%31[^\r\n]",
+               &id, date, mode, p1, &s1, p2, &s2, result);
+
+        if (sscanf(date, "%d/%d/%d", &foundDay, &foundMonth, &foundYear) == 3 &&
+            foundDay == day && foundMonth == month && foundYear == year)
+        {
+            msgf(WHITE, "", "", "%-6d %-17s %-4s %-32s %-4d %-32s %-4d %s\n",
+                 id, date, mode, p1, s1, p2, s2, result);
+        }
+    }
+    msg("Press Enter to go back...", BLUE, BOLD, NONE);
+    getchar();
+}

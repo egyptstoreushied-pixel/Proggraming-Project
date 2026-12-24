@@ -12,6 +12,8 @@
 PROFILE profile;
 GAME game;
 
+void mainmenu();
+
 void leadboard()
 {
     clearScreen();
@@ -20,9 +22,10 @@ void leadboard()
     msg("[2] Search by Player Name\n", BLUE, BOLD, NONE);
     msg("[3] Highest Score Record\n", BLUE, BOLD, NONE);
     msg("[4] Recent Matches\n", BLUE, BOLD, NONE);
-    msg("[5] Back to Main Menu\n", BLUE, BOLD, NONE);
+    msg("[5] Date Searchh\n", BLUE, BOLD, NONE);
+    msg("[6] Back to Main Menu\n", BLUE, BOLD, NONE);
     int chooice = readInt(1, 5);
-    if(chooice == 1)
+    if (chooice == 1)
     {
         topPlayersLeaderBoard();
         leadboard();
@@ -37,8 +40,20 @@ void leadboard()
         highestScore();
         leadboard();
     }
-    
-    
+    else if (chooice == 4)
+    {
+        recentMatches();
+        leadboard();
+    }
+    else if (chooice == 5)
+    {
+        dateSearch();
+        leadboard();
+    }
+    else if (chooice == 6)
+    {
+        mainmenu();
+    }
 }
 
 void mainmenu()
@@ -113,7 +128,6 @@ void mainmenu()
         {
             msg("GAME DONT EXISTS\n", RED, BOLD, "");
             Sleep(500);
-            
         }
         mainmenu();
     }

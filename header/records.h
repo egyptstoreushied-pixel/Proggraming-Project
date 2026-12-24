@@ -14,5 +14,7 @@
 void topPlayersLeaderBoard();
 void playerSearch();
 void highestScore();
+void recentMatches();
+void dateSearch();
 
 #endif
