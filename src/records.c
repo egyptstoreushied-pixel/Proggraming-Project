@@ -143,5 +143,17 @@ void playerSearch()
 
 void highestScore()
 {
-    
+    clearScreen();
+    msg("                 HIGHEST SCORE RECORD                  \n", WHITE, BOLD, BG_BLUE);
+
+    FILE *file = fopen("Data/history.txt", "r");
+    if (file == NULL)
+    {
+        msg("No completed matches yet.\n", WHITE, NONE, NONE);
+        return;
+    }
+    char line[512];
+    int id, s1, s2;
+    char when[20], mode[8], p1[MAX_FULL_NAME_LEN], p2[MAX_FULL_NAME_LEN], result[32];
+    int best = -1;
 }
