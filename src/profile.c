@@ -29,7 +29,7 @@ PROFILE createProfile()
     else
     {
         msg("PROFILE ALREADY EXISTS\n", RED,BOLD,"");
-        createProfile();
+        return createProfile();
     }
     return profile;
 }

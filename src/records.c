@@ -1,3 +1,4 @@
+#include <string.h>
 #include <stdio.h>
 #include "ui.h"
 #include "tools.h"
@@ -157,42 +158,16 @@ void highestScore()
     int id, s1, s2;
     char when[20], mode[8], p1[MAX_FULL_NAME_LEN], p2[MAX_FULL_NAME_LEN], result[32];
     int best = -1;
-    int bestIndex[99];
-    int z = 0;
-    int i = 0;
     while (fgets(line, sizeof(line), file) != NULL)
     {
-        sscanf(line, "%d|%19[^|]|%7[^|]|%98[^|]|%d|%98[^|]|%d|%31[^\r\n]",
-               &id, when, mode, p1, &s1, p2, &s2, result);
-        if (s1 > s2)
-        {
-            if (s1 > best)
-            {
-                best = s1;
-                bestIndex[z] = i;
-                z++;
-            }
-            else if (s1 == best)
-            {
-                bestIndex[z] = i;
-                z++;
-            }
-        }
-        else
-        {
-            if (s2 > best)
-            {
-                best = s1;
-                bestIndex[z] = i;
-                z++;
-            }
-            else if (s2 == best)
-            {
-                bestIndex[z] = i;
-                z++;
-            }
-        }
-        i++;
+        if (sscanf(line, "%d|%19[^|]|%7[^|]|%98[^|]|%d|%98[^|]|%d|%31[^\r\n]",
+                   &id, when, mode, p1, &s1, p2, &s2, result) != 8)
+            continue;
+
+        if (s1 > best)
+            best = s1;
+        if (strncmp(p2, "Computer", 8) != 0 && s2 > best)
+            best = s2;
     }
     msgf(YELLOW, BOLD, "", "Record Best: %d\n", best);
     msg("Player                           Game ID  Opponent                         Date & Time\n", WHITE, BOLD, BG_BLUE);
@@ -202,10 +177,10 @@ void highestScore()
         sscanf(line, "%d|%19[^|]|%7[^|]|%98[^|]|%d|%98[^|]|%d|%31[^\r\n]",
                &id, when, mode, p1, &s1, p2, &s2, result);
 
-        if (strcmp(p1, "Computer") != 0 && s1 == best)
+        if (strncmp(p1, "Computer", 8) != 0 && s1 == best)
             msgf(WHITE, "", "", "%-32s %-8d %-32s %s\n", p1, id, p2, when);
 
-        if (strcmp(p2, "Computer") != 0 && s2 == best)
+        if (strncmp(p2, "Computer", 8) != 0 && s2 == best)
             msgf(WHITE, "", "", "%-32s %-8d %-32s %s\n", p2, id, p1, when);
     }
     fclose(file);

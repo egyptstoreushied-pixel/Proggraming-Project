@@ -12,7 +12,7 @@ int CheckIfProfileExist(PROFILE profile)
     FILE *file = fopen("Data/players.txt", "r");
     if (file == NULL)
     {
-        msg("ERROR Reading PROFILE", RED, BOLD, "");
+        return 0;
     }
     char line[255];
     while (fgets(line, sizeof(line), file) != NULL)
@@ -23,9 +23,11 @@ int CheckIfProfileExist(PROFILE profile)
         sscanf(line, "%s %s %s", &first, &middle, &last);
         if (strcmp(profile.first, first) == 0 && strcmp(profile.middle, middle) == 0 && strcmp(profile.last, last) == 0)
         {
+            fclose(file);
             return 1;
         }
     }
+    fclose(file);
     return 0;
 }
 
@@ -57,6 +59,7 @@ int checkIfGameIdTaken(int id)
     }
     else
     {
+        fclose(file);
         return 1;
     }
 }
@@ -277,6 +280,8 @@ int loadGame(int id, GAME *game)
     char filePath[255];
     sprintf(filePath, "Data/Games/game_%d.txt", id);
     FILE *file = fopen(filePath, "r");
+    if (file == NULL)
+        return 0;
     char line[MAX_PROFILES];
     int ok = 1;
     char mode[8];

@@ -112,7 +112,7 @@ int playMove(GAME *game)
             clearScreen();
             displayGame(*game);
             displayLowerHeader();
-            playMove(game);
+            return playMove(game);
         }
     }
     else if (cmd == 'S')
@@ -194,11 +194,16 @@ int playMovePVC(GAME *game)
             int row = Gravity(game->Board, cmd - 1);
             if (row != FAILED_1)
             {
-                game->Board[row][cmd - 1] = (game->Turn == 1) ? P1_PIECE : P2_PIECE;
+                game->Board[row][cmd - 1] = P1_PIECE;
                 game->Moves += 1;
-                game->Turn = (game->Turn == 1) ? 2 : 1;
+                MOVE playedMove;
+                playedMove.Row = row;
+                playedMove.Col = cmd - 1;
+                playedMove.Piece = P1_PIECE;
+                game->Undo[game->UndoTop] = playedMove;
                 game->UndoTop += 1;
                 game->RedoTop = 0;
+                game->Turn = 2;
                 game->Score1 = calculateP1Score(game->Board);
                 game->Score2 = calculateP2Score(game->Board);
                 clearScreen();
@@ -212,7 +217,7 @@ int playMovePVC(GAME *game)
                 clearScreen();
                 displayGame(*game);
                 displayLowerHeader();
-                playMove(game);
+                return playMovePVC(game);
             }
         }
         else if (cmd == 'S')
@@ -314,26 +319,6 @@ void RestartPVP(GAME *game, PROFILE *p1, PROFILE *p2)
     initializeBoard(game->Board);
     displayGame(*game);
     displayLowerHeader();
-    while (game->Moves != MAX_MOVES)
-    {
-        if (playMove(game) == 0)
-        {
-            return;
-        }
-    }
-    removeGameSave(game);
-    if (game->Score1 == game->Score2)
-    {
-        draw(game);
-    }
-    else if (game->Score1 > game->Score2)
-    {
-        p1Win(game);
-    }
-    else if (game->Score1 < game->Score2)
-    {
-        p2Win(game);
-    }
 }
 
 void RestartPVC(GAME *game, PROFILE *p1)
@@ -350,26 +335,6 @@ void RestartPVC(GAME *game, PROFILE *p1)
     initializeBoard(game->Board);
     displayGame(*game);
     displayLowerHeader();
-    while (game->Moves != MAX_MOVES)
-    {
-        if (playMovePVC(game) == 0)
-        {
-            return;
-        }
-    }
-    removeGameSave(game);
-    if (game->Score1 == game->Score2)
-    {
-        draw(game);
-    }
-    else if (game->Score1 > game->Score2)
-    {
-        p1Win(game);
-    }
-    else if (game->Score1 < game->Score2)
-    {
-        ComputerWon(game);
-    }
 }
 
 void playPVP(GAME *game, PROFILE *p1, PROFILE *p2)
@@ -416,6 +381,8 @@ void playPVC(GAME *game, PROFILE *p1)
     game->Mode = 2;
     game->Date = getDate();
     game->p1 = *p1;
+    memset(&game->p2, 0, sizeof game->p2);
+    strcpy(game->p2.first, "Computer");
     game->Score1 = 0;
     game->Score2 = 0;
     game->Moves = 0;

@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include "records.h"
 #include <time.h>
+#include <string.h>
 
 PROFILE profile;
 GAME game;
@@ -24,7 +25,7 @@ void leadboard()
     msg("[4] Recent Matches\n", BLUE, BOLD, NONE);
     msg("[5] Date Searchh\n", BLUE, BOLD, NONE);
     msg("[6] Back to Main Menu\n", BLUE, BOLD, NONE);
-    int chooice = readInt(1, 5);
+    int chooice = readInt(1, 6);
     if (chooice == 1)
     {
         topPlayersLeaderBoard();
