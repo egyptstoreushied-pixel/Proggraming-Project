@@ -52,6 +52,8 @@ int readInt(int min, int max)
         }
     }
 }
+
+
 void clearScreen()
 {
     printf("\033[2J\033[H");

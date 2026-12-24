@@ -21,5 +21,6 @@
 #define SCREEN_WIDTH 120
 
 void msg(char *msg, char *color, char*style, char*bg);
+void msgf(char *color, char *style, char *bg, const char *format, ...);
 
 #endif

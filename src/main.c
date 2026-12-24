@@ -4,8 +4,12 @@
 #include "profile.h"
 #include "save.h"
 #include <windows.h>
+#include "engine.h"
+#include <stdlib.h>
+#include <time.h>
 
 PROFILE profile;
+GAME game;
 
 void mainmenu()
 {
@@ -19,7 +23,44 @@ void mainmenu()
     msg("[6] EXIT GAME\n",BLUE,BOLD,NONE);
     if(readInt(1,6) == 1)
     {
-
+        clearScreen();
+        msg("Choose Option For Second Player:  \n",RED, BOLD,BG_WHITE);
+        msg("[1] Create New Profile\n",BLUE,BOLD,NONE);
+        msg("[2] Load Profile\n",BLUE,BOLD,NONE);
+        if(readInt(1,2) == 1)
+        
+    {
+        PROFILE pvpProfile = createProfile();
+        playPVP(&game, &profile, &pvpProfile);
+        
+    }
+    else
+    {
+        PROFILE profileDummy;
+        PROFILE pvpProfile;
+        readName("Enter First Name: ", profileDummy.first);
+        readName("Enter Middle Name: ", profileDummy.middle);
+        readName("Enter Last Name: ", profileDummy.last);
+    if (CheckIfProfileExist(profileDummy) == 1)
+    {
+        
+        pvpProfile = LoadProfileData(profileDummy);
+        if(strcmp(profile.first, pvpProfile.first) == 0 && strcmp(profile.middle, pvpProfile.middle) == 0 && strcmp(profile.last, pvpProfile.last) == 0)
+            {
+                msg("THIS THE CURRENT USED PROFILE CHOOSE ANOTHER ONE\n", RED,BOLD,"");
+                Sleep(1000);
+                mainmenu();
+            }
+       playPVP(&game, &profile, &pvpProfile);
+       
+    }
+    else
+    {
+        msg("PROFILE DONT EXISTS\n", RED,BOLD,"");
+        Sleep(1000);
+        mainmenu();
+    }
+    }
     }
 }
 
@@ -57,7 +98,7 @@ void bootmenu()
 }
 
 int main() {
-   
+    srand((unsigned)time(NULL));
     bootmenu();
     return 0;
 }

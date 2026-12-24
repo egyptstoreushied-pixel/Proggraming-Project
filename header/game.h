@@ -57,7 +57,7 @@ typedef struct
 typedef struct 
 {
     int Id;
-    int Mode;
+    int Mode; //1 = pvp......2 = pvc
     DATE_1 Date;
     char Board[ROWS][COLS];
     PROFILE p1,p2;

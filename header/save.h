@@ -4,5 +4,7 @@
 void SaveProfile(PROFILE profile);
 int CheckIfProfileExist(PROFILE profile);
 PROFILE LoadProfileData(PROFILE profile);
+int generateGameId();
+int checkIfGameIdTaken(int id);
 
 #endif

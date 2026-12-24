@@ -8,32 +8,63 @@
 int CheckIfProfileExist(PROFILE profile)
 {
     FILE *file = fopen("Data/players.txt", "r");
-    if(file == NULL)
+    if (file == NULL)
     {
-        msg("ERROR Reading PROFILE", RED,BOLD,"");
+        msg("ERROR Reading PROFILE", RED, BOLD, "");
     }
     char line[255];
-    while (fgets(line,sizeof(line),file) != NULL)
+    while (fgets(line, sizeof(line), file) != NULL)
     {
         char first[MAX_NAME_LEN];
         char middle[MAX_NAME_LEN];
         char last[MAX_NAME_LEN];
-        sscanf(line, "%s %s %s",&first, &middle,&last);
-        if(strcmp(profile.first, first) == 0 && strcmp(profile.middle, middle) == 0 && strcmp(profile.last, last) == 0)
+        sscanf(line, "%s %s %s", &first, &middle, &last);
+        if (strcmp(profile.first, first) == 0 && strcmp(profile.middle, middle) == 0 && strcmp(profile.last, last) == 0)
         {
             return 1;
         }
     }
     return 0;
-    
+}
+
+int checkIfGameIdTaken(int id)
+{
+    // checking from still not finshied games
+    char path[64];
+    sprintf(path, "Data/Games/game_%d.txt", id);
+    FILE *file = fopen(path, "r");
+    if (file == NULL)
+    {
+        // checking from finished games
+        file = fopen("Data/history.txt", "r");
+        if (file == NULL)
+            return 0;
+
+        char line[256];
+        while (fgets(line, sizeof line, file) != NULL)
+        {
+            int lineId;
+            if (sscanf(line, "%d", &lineId) == 1 && lineId == id)
+            {
+                fclose(file);
+                return 1;
+            }
+        }
+        fclose(file);
+        return 0;
+    }
+    else
+    {
+        return 1;
+    }
 }
 
 void SaveProfile(PROFILE profile)
 {
     FILE *file = fopen("Data/players.txt", "a");
-    if(file == NULL)
+    if (file == NULL)
     {
-        msg("ERROR SAVING PROFILE", RED,BOLD,"");
+        msg("ERROR SAVING PROFILE", RED, BOLD, "");
     }
     fprintf(file, "%s %s %s %d %d %d %d %d %d\n", profile.first, profile.middle, profile.last, profile.age, profile.matches, profile.wins, profile.draws, profile.losses, profile.highest);
     fclose(file);
@@ -42,12 +73,12 @@ void SaveProfile(PROFILE profile)
 PROFILE LoadProfileData(PROFILE profile)
 {
     FILE *file = fopen("Data/players.txt", "r");
-    if(file == NULL)
+    if (file == NULL)
     {
-        msg("ERROR Reading PROFILE", RED,BOLD,"");
+        msg("ERROR Reading PROFILE", RED, BOLD, "");
     }
     char line[255];
-    while (fgets(line,sizeof(line),file) != NULL)
+    while (fgets(line, sizeof(line), file) != NULL)
     {
         char first[MAX_NAME_LEN];
         char middle[MAX_NAME_LEN];
@@ -58,9 +89,9 @@ PROFILE LoadProfileData(PROFILE profile)
         int draws;
         int losses;
         int highest;
-        if (sscanf(line,"%s %s %s %d %d %d %d %d %d",&first,&middle,&last,&age,&matches,&wins,&draws,&losses,&highest) == 9)
+        if (sscanf(line, "%s %s %s %d %d %d %d %d %d", &first, &middle, &last, &age, &matches, &wins, &draws, &losses, &highest) == 9)
         {
-            if(strcmp(profile.first, first) == 0 && strcmp(profile.middle, middle) == 0 && strcmp(profile.last, last) == 0)
+            if (strcmp(profile.first, first) == 0 && strcmp(profile.middle, middle) == 0 && strcmp(profile.last, last) == 0)
             {
                 PROFILE loadedProfile;
                 strcpy(loadedProfile.first, first);
@@ -76,8 +107,18 @@ PROFILE LoadProfileData(PROFILE profile)
                 return loadedProfile;
             }
         }
-        
     }
     fclose(file);
     return profile;
+}
+
+int generateGameId()
+{
+    int id;
+    do
+    {
+        id = 1000 + rand() % 9000; 
+    } while (checkIfGameIdTaken(id));
+
+    return id;
 }
