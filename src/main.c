@@ -30,6 +30,12 @@ void leadboard()
     else if (chooice == 2)
     {
         playerSearch();
+        leadboard();
+    }
+    else if (chooice == 3)
+    {
+        highestScore();
+        leadboard();
     }
     
     

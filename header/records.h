@@ -13,5 +13,6 @@
 
 void topPlayersLeaderBoard();
 void playerSearch();
+void highestScore();
 
 #endif
