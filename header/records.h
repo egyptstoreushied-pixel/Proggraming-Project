@@ -11,5 +11,6 @@
 #include <stdlib.h>
 #include <time.h>
 
+void topPlayersLeaderBoard();
 
 #endif

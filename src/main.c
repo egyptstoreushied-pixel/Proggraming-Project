@@ -6,6 +6,7 @@
 #include <windows.h>
 #include "engine.h"
 #include <stdlib.h>
+#include "records.h"
 #include <time.h>
 
 PROFILE profile;
@@ -21,6 +22,16 @@ void leadboard()
     msg("[4] Recent Matches\n", BLUE, BOLD, NONE);
     msg("[5] Back to Main Menu\n", BLUE, BOLD, NONE);
     int chooice = readInt(1, 5);
+    if(chooice == 1)
+    {
+        topPlayersLeaderBoard();
+        leadboard();
+    }
+    else if (chooice == 2)
+    {
+        
+    }
+    
     
 }
 

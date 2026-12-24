@@ -11,4 +11,5 @@ int saveGame(GAME *game);
 void removeGameSave(GAME *game);
 int checkifgamesaveExist(int id);
 int loadGame(int id, GAME *game);
+int loadAllProfiles(PROFILE list[], int max);
 #endif
