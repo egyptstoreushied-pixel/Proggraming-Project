@@ -5,6 +5,7 @@
 #include <string.h>
 #include "tools.h"
 #include "ui.h"
+#include "score.h"
 
 int CheckIfProfileExist(PROFILE profile)
 {
@@ -258,4 +259,73 @@ void removeGameSave(GAME *game)
         return;
     fclose(file);
     remove(filePath);
+}
+
+int checkifgamesaveExist(int id)
+{
+    char filePath[255];
+    sprintf(filePath, "Data/Games/game_%d.txt", id);
+    FILE *file = fopen(filePath, "r");
+    if (file == NULL)
+        return 0;
+    fclose(file);
+    return 1;
+}
+
+int loadGame(int id, GAME *game)
+{
+    char filePath[255];
+    sprintf(filePath, "Data/Games/game_%d.txt", id);
+    FILE *file = fopen(filePath, "r");
+    char line[MAX_PROFILES];
+    int ok = 1;
+    char mode[8];
+    memset(game, 0, sizeof *game);
+    if (!fgets(line, sizeof line, file) || sscanf(line, "GAME_ID: %d", &game->Id) != 1) ok = 0;
+
+    if (ok && (!fgets(line, sizeof line, file) ||
+        sscanf(line, "DATE: %d/%d/%d %d:%d", &game->Date.Day, &game->Date.Month,
+               &game->Date.Year, &game->Date.Hour, &game->Date.Minute) != 5)) ok = 0;
+
+    if (ok && (!fgets(line, sizeof line, file) || sscanf(line, "MODE: %7s", mode) != 1)) ok = 0;
+    if (ok) game->Mode = (strcmp(mode, "PvP") == 0) ? PVP : PVC;
+
+    if (ok && (!fgets(line, sizeof line, file) || sscanf(line, "TURN: %d", &game->Turn) != 1)) ok = 0;
+    if (ok && game->Turn != 1 && game->Turn != 2) ok = 0;
+
+    if (ok && (!fgets(line, sizeof line, file) ||
+        sscanf(line, "P1: %19s %19s %19s", game->p1.first, game->p1.middle, game->p1.last) != 3)) ok = 0;
+
+    if (ok && (!fgets(line, sizeof line, file) ||
+        sscanf(line, "P2: %19s %19s %19s", game->p2.first, game->p2.middle, game->p2.last) < 1)) ok = 0;
+
+    if (ok && (!fgets(line, sizeof line, file) || sscanf(line, "P1_SCORE: %d", &game->Score1) != 1)) ok = 0;
+    if (ok && (!fgets(line, sizeof line, file) || sscanf(line, "P2_SCORE: %d", &game->Score2) != 1)) ok = 0;
+    if (ok && !fgets(line, sizeof line, file)) ok = 0;
+
+    for (int r = 0; ok && r < ROWS; r++)
+    {
+        if (!fgets(line, sizeof line, file)) { ok = 0; break; }
+        for (int c = 0; c < COLS; c++)
+        {
+            char ch = line[c];
+            if (ch == '.')                             game->Board[r][c] = EMPTY;
+            else if (ch == P1_PIECE || ch == P2_PIECE) { game->Board[r][c] = ch; game->Moves++; }
+            else { ok = 0; break; }
+        }
+    }
+
+    fclose(file);
+    if (!ok || game->Id != id)
+        return 0;
+
+    game->p1 = LoadProfileData(game->p1);
+    if (game->Mode == PVP)
+        game->p2 = LoadProfileData(game->p2);
+
+    game->UndoTop = 0;
+    game->RedoTop = 0;
+    game->Score1 = calculateP1Score(game->Board);
+    game->Score2 = calculateP2Score(game->Board);
+    return 1;
 }

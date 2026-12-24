@@ -9,4 +9,6 @@ int checkIfGameIdTaken(int id);
 void saveGameHistory(GAME *game, char *result);
 int saveGame(GAME *game);
 void removeGameSave(GAME *game);
+int checkifgamesaveExist(int id);
+int loadGame(int id, GAME *game);
 #endif

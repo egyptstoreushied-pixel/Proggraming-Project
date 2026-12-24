@@ -71,6 +71,22 @@ void mainmenu()
         Sleep(500);
         mainmenu();
     }
+    else if (chooice == 3)
+    {
+        msg("Enter Game Id[0-9999]: ", BLUE, BOLD, "");
+        int id = readInt(0, 9999);
+        if (loadGame(id, &game))
+        {
+            playLoadedGame(&game);
+        }
+        else
+        {
+            msg("GAME DONT EXISTS\n", RED, BOLD, "");
+            Sleep(500);
+            
+        }
+        mainmenu();
+    }
 }
 
 void bootmenu()

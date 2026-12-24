@@ -248,3 +248,49 @@ void playPVC(GAME *game, PROFILE *p1)
         ComputerWon(game);
     }
 }
+
+void playLoadedGame(GAME *game)
+{
+    displayGame(*game);
+    displayLowerHeader();
+    if (game->Mode == 1)
+    {
+        while (game->Moves != MAX_MOVES)
+        {
+            playMove(game);
+        }
+        removeGameSave(game);
+        if (game->Score1 == game->Score2)
+        {
+            draw(game);
+        }
+        else if (game->Score1 > game->Score2)
+        {
+            p1Win(game);
+        }
+        else if (game->Score1 < game->Score2)
+        {
+            p2Win(game);
+        }
+    }
+    else
+    {
+        while (game->Moves != MAX_MOVES)
+        {
+            playMovePVC(game);
+        }
+        removeGameSave(game);
+        if (game->Score1 == game->Score2)
+        {
+            draw(game);
+        }
+        else if (game->Score1 > game->Score2)
+        {
+            p1Win(game);
+        }
+        else if (game->Score1 < game->Score2)
+        {
+            ComputerWon(game);
+        }
+    }
+}
